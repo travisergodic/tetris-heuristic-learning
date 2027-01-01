@@ -7,3 +7,12 @@ trial_index,timestamp,policy,split,change_type,episodes,env_steps,cumulative_env
 5,2027-01-01T11:19:52+00:00,v3,dev,structural,20,3397,198560,8242.0,1200,18660,20,0.3776,"v2's danger fallback (v1) is blind to the well and seals it, so it never recovers. Use one evaluator; danger only flips small clears from cost to reward."
 6,2027-01-01T11:20:16+00:00,v4,dev,structural,20,6649,205209,21664.0,4240,39680,15,0.4975,v3 dies from holes buried by one-ply greed. Search the visible next piece too.
 7,2027-01-01T11:20:57+00:00,v5,dev,structural,20,8333,213542,28206.0,860,47000,7,0.4974,"v4 cannot burn lines in an I drought: the well cost grows with absolute height, so an overhanging L/J costs ~280. Price the rows to complete (filled cells) instead."
+8,2027-01-01T11:23:07+00:00,v5,search,scalar,192,75356,288898,26651.5,0,51120,79,0.5109,CEM generation 0: mean over the whole population
+9,2027-01-01T11:24:14+00:00,v5,search,scalar,192,87872,376770,33266.6,7580,52540,40,0.5548,CEM generation 1: mean over the whole population
+10,2027-01-01T11:25:23+00:00,v5,search,scalar,192,85836,462606,35584.5,4060,51940,47,0.6285,CEM generation 2: mean over the whole population
+11,2027-01-01T11:26:40+00:00,v5,search,scalar,192,87460,550066,38099.2,2780,52760,48,0.6799,CEM generation 3: mean over the whole population
+12,2027-01-01T11:27:45+00:00,v5,search,scalar,192,79051,629117,34297.0,1200,52560,82,0.6901,CEM generation 4: mean over the whole population
+13,2027-01-01T11:28:45+00:00,v5,search,scalar,192,78966,708083,33338.3,1360,51740,77,0.6654,CEM generation 5: mean over the whole population
+14,2027-01-01T11:29:17+00:00,v5,search,probe,120,54679,762762,33829.0,80,51720,27,0.5702,Start config vs CEM result on fresh seeds
+15,2027-01-01T11:29:32+00:00,v6,dev,scalar,20,9173,771935,38122.0,2900,51640,5,0.6709,CEM weights from the search split: buried holes were underpriced.
+16,2027-01-01T11:30:19+00:00,v7,dev,structural,20,9719,781654,45213.0,15680,52820,1,0.753,v6 still tops out and wastes I pieces. Re-rank the 8 best two-piece lines by the expected reply to an unseen uniform third piece.

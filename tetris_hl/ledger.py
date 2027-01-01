@@ -23,13 +23,16 @@ SUMMARY_FIELDS = (
 REQUIRED = frozenset(SUMMARY_FIELDS) | {"seeds", "config", "code_hash", "git_commit", "per_episode"}
 
 
-def code_hash() -> str:
+def _code_hash() -> str:
     """Hash the files that determine a score, so a dirty tree is identifiable."""
 
     digest = hashlib.sha256()
     for name in ("env.py", "policy.py"):
         digest.update((ROOT / "tetris_hl" / name).read_bytes())
     return digest.hexdigest()[:12]
+
+
+CODE_HASH = _code_hash()  # taken at import, so edits made during a long run do not leak in
 
 
 def _git_commit() -> str:
@@ -55,7 +58,7 @@ def append(trial: dict[str, Any], path: Path = LEDGER) -> dict[str, Any]:
     entry = {
         "trial_index": len(history),
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "code_hash": code_hash(),
+        "code_hash": CODE_HASH,
         "git_commit": _git_commit(),
         **trial,
         "cumulative_env_steps": previous + trial["env_steps"],
