@@ -63,7 +63,7 @@ class Placement(NamedTuple):
     cells_cleared: int  # cells of this piece that were in cleared rows
 
 
-def place(board: Board, piece: str, action: Action) -> Placement | None:
+def place(board: Board, piece: str, action: Action, full_column: int = FULL_COLUMN) -> Placement | None:
     """Drop a piece; return ``None`` if it does not fit on the board."""
 
     rotation, left = action
@@ -72,7 +72,7 @@ def place(board: Board, piece: str, action: Action) -> Placement | None:
     after = list(board)
     for i, (_, mask) in enumerate(columns):
         after[left + i] |= mask << row
-        if after[left + i] > FULL_COLUMN:
+        if after[left + i] > full_column:
             return None
     full = after[0]
     for column in after:
@@ -96,10 +96,10 @@ ACTIONS = {
 }
 
 
-def placements(board: Board, piece: str) -> list[Placement]:
+def placements(board: Board, piece: str, full_column: int = FULL_COLUMN) -> list[Placement]:
     """Return every legal placement of a piece."""
 
-    return [p for a in ACTIONS[piece] if (p := place(board, piece, a)) is not None]
+    return [p for a in ACTIONS[piece] if (p := place(board, piece, a, full_column)) is not None]
 
 
 class TetrisEnv:

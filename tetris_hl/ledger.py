@@ -27,7 +27,7 @@ def _code_hash() -> str:
     """Hash the files that determine a score, so a dirty tree is identifiable."""
 
     digest = hashlib.sha256()
-    for name in ("env.py", "policy.py", "baselines.py"):
+    for name in ("env.py", "policy.py", "baselines.py", "atari/env.py", "atari/policy.py"):
         digest.update((ROOT / "tetris_hl" / name).read_bytes())
     return digest.hexdigest()[:12]
 
