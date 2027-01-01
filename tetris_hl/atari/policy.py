@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import heapq
 from dataclasses import dataclass
+from math import ceil
 from typing import Iterator, NamedTuple
 
 from ..env import ACTIONS, ROTATIONS, Action, Board, Placement, place, placements
@@ -49,8 +50,8 @@ def route(phase: int, action: Action) -> Route:
     samples = 0
 
     def visit() -> None:
-        # Assume the piece has already fallen one row more than it usually has.
-        bottom = row - samples // SAMPLES_PER_ROW - (samples > 0)
+        # Worst gravity phase: one row may be gone at the start, and the next is due at once.
+        bottom = row - (1 + ceil(samples / SAMPLES_PER_ROW) if samples else 0)
         for i, (offset, _) in enumerate(ROTATIONS[piece][rotation]):
             limits[left + i] = min(limits.get(left + i, HEIGHT), bottom + offset)
 
@@ -72,9 +73,9 @@ class Config:
     tetris: float = 100.0
     small_clear: float = 30.0  # cost per line of a 1-3 line clear at the floor or below ...
     sample: float = 0.9  # cost of one joystick sample of time
-    floor: float = 7.0  # mean stack height below which clearing is not worth it
+    floor: float = 9.0  # mean stack height below which clearing is not worth it
     floor_weight: float = 30.0  # cost per row below the floor
-    ceiling: float = 13.0  # ... falling to zero here, and a reward above; also the highest free column
+    ceiling: float = 16.0  # ... falling to zero here, and a reward above; also the highest free column
     ceiling_weight: float = 30.0
     well: int = 9  # column kept open for the I pieces
     well_fill: float = 12.0
@@ -82,8 +83,8 @@ class Config:
     row_transitions: float = 2.4
     column_transitions: float = 24.0
     wells: float = 2.8
-    depth: int = 6
-    beam: int = 12
+    depth: int = 12  # far enough to see the next pair of I pieces
+    beam: int = 30
     cash_in: int = 1500  # frames before the end at which the floor is dropped
 
 
@@ -135,11 +136,14 @@ class CyclePlanner:
         return c.small_clear * ((height - c.floor) / (c.ceiling - c.floor) - 1)
 
     def _sync(self, spawn: Spawn) -> int:
-        """Advance to the next phase of the cycle that matches the piece on screen."""
+        """Advance to the next phase of the cycle with the piece on screen.
+
+        Position is not compared: a late input can move a piece as it appears.
+        """
 
         for step in range(1, len(CYCLE) + 1):
             phase = (self._phase + step) % len(CYCLE)
-            if (CYCLE[phase], *SPAWNS[phase][:2]) == (spawn.piece, spawn.rotation, spawn.left):
+            if CYCLE[phase] == spawn.piece:
                 self._phase = phase
                 self.skipped += step - 1
                 return phase

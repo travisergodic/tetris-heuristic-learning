@@ -11,7 +11,7 @@ from typing import Any, Callable, NamedTuple
 import envpool
 import numpy as np
 
-from ..env import ROTATIONS, WIDTH, Action, Board, Placement, place
+from ..env import ACTIONS, ROTATIONS, WIDTH, Action, Board, place
 
 HEIGHT = 22
 FULL_COLUMN = (1 << HEIGHT) - 1
@@ -88,7 +88,8 @@ class AtariTetris:
         self._env.reset()  # the first observation is stale
         self.frame, self.score, self.done = 0, 0.0, False
         self.rewards: list[tuple[int, float]] = []
-        self.missed = 0
+        self.deviated = 0  # pieces that landed elsewhere than planned
+        self.missed = 0  # pieces whose landing matched no placement
         self._cells: Cells = frozenset()
         self._settled: Cells = frozenset()
 
@@ -127,37 +128,41 @@ class AtariTetris:
     def play(self, action: Action) -> Spawn | None:
         """Steer the piece to ``(rotation, left_column)``, drop it, wait for the next one."""
 
-        before = self._settled
-        piece, *_ = self._falling()
+        board = to_board(self._settled)
+        last = self._falling()
+        piece = last[0]
         while not self.done and (falling := self._falling()) and falling[0] == piece:
-            if falling[1:] == action:
-                break
+            last = falling
             if falling[1] != action[0]:
                 self._poll(ROTATE)
-            else:
+            elif falling[2] != action[1]:
                 self._poll(RIGHT if falling[2] < action[1] else LEFT)
-        while not self.done and self._falling():
-            self._poll(DOWN)
-        return self._settle(place(to_board(before), piece, action, FULL_COLUMN))
+            else:
+                self._poll(DOWN)
+        return self._settle(board, piece, last[1:], action)
 
-    def _settle(self, expected: Placement | None) -> Spawn | None:
-        """Wait until the screen shows the predicted stack plus a new piece.
+    def _settle(self, board: Board, piece: str, last: Action, wanted: Action) -> Spawn | None:
+        """Find out from the screen where the piece landed and wait for the next one.
 
-        If it never does, the placement missed: count it and trust the screen.
+        The last position seen is the likely one, but an input can still act on the
+        final sample, so every placement is a candidate.
         """
 
-        waited = 0
-        while not self.done:
-            if expected:
-                self._settled = from_board(expected.board)
+        stacks = {}
+        for action in (last, *ACTIONS[piece]):
+            if placed := place(board, piece, action, FULL_COLUMN):
+                stacks.setdefault(from_board(placed.board), action)
+        for _ in range(SETTLE_FRAMES):
+            if self.done:
+                return None
+            for settled, action in stacks.items():
+                self._settled = settled
                 if self._falling():
+                    self.deviated += action != wanted
                     return self._spawn()
-            waited += 1
-            if waited > SETTLE_FRAMES or not expected:
-                self.missed += 1
-                return self._resync()
             self._step(NOOP)
-        return None
+        self.missed += 1
+        return self._resync()
 
     def _resync(self) -> Spawn | None:
         """Take the topmost connected group of four cells as the falling piece."""

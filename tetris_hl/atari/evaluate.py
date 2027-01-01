@@ -34,7 +34,7 @@ def run_episode(config: Config, seed: int = 0, max_frames: int = MAX_FRAMES, sti
         clears[POINTS[reward] - 1] += 1
     return {
         "seed": seed, "score": int(game.score), "steps": game.frame, "topout": game.frame < max_frames,
-        "clears": clears, "pieces": pieces, "missed": game.missed, "skipped": policy.skipped,
+        "clears": clears, "pieces": pieces, "deviated": game.deviated, "missed": game.missed, "skipped": policy.skipped,
     }  # fmt: skip
 
 
@@ -82,7 +82,7 @@ def main() -> None:
             print(f"#{e['trial_index']} {name or 'default'}: score={e['score_mean']} min={e['score_min']} "
                   f"pieces={episodes[0]['pieces']} topouts={e['topouts']}/{e['episodes']} "
                   f"clears={[sum(x['clears'][i] for x in episodes) for i in range(4)]} "
-                  f"missed={sum(x['missed'] for x in episodes)}", flush=True)
+                  f"deviated={sum(x['deviated'] for x in episodes)} missed={sum(x['missed'] for x in episodes)}", flush=True)
 
 
 if __name__ == "__main__":
