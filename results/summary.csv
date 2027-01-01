@@ -70,3 +70,13 @@ trial_index,timestamp,policy,split,change_type,episodes,env_steps,cumulative_env
 68,2027-01-01T12:37:12+00:00,best,audit,final,50,24694,2850820,43707.6,12180,53780,1,0.7042,"Frozen policy, first use of these seeds."
 69,2027-01-01T12:37:26+00:00,best,dev,final,20,9625,2860445,42970.0,17240,52720,2,0.7164,"Frozen policy on the dev seeds, for the version history."
 70,2027-01-01T12:38:45+00:00,best,dev,probe,20,49765,2910210,221953.0,17240,280000,6,0.6925,[max_pieces=3000] How long does it survive without the 500-piece cap?
+71,2027-01-01T12:44:56+00:00,best,search,structural,60,29037,2939247,33416.7,2620,41500,3,0.5075,[rollouts=8] Judge the 4 best lines by simulated play to the next I instead of one expected reply. Compare trial 29 (44345).
+72,2027-01-01T12:45:16+00:00,best,dev,probe,20,9505,2948752,39785.0,1940,50540,2,0.6641,"[rollouts=8] [horizon=1] Noise control for trial 71: same sampling, but one unseen piece as in the exact version (dev baseline 42970)."
+73,2027-01-01T12:46:13+00:00,best,dev,probe,20,9885,2958637,34596.0,22220,40060,1,0.5169,"[rollouts=8] Trial 71 setting on dev, for comparison with the controls."
+74,2027-01-01T12:49:38+00:00,best,dev,probe,20,9898,2968535,38858.0,29920,46760,1,0.6038,"[rollouts=32] Bias control for trial 71: half the sampling noise, same greedy follower."
+75,2027-01-01T12:51:54+00:00,best,dev,structural,20,10000,2978535,36668.0,28480,42060,0,0.5456,[rollouts=2] [trust=1] Trials 72-74: sampling noise is most of the loss. Stratify the first unseen piece and use rollouts as a correction to the exact value (dev baseline 42970).
+76,2027-01-01T12:53:25+00:00,best,dev,structural,20,9695,2988230,42243.0,14960,51740,1,0.6961,[rollouts=2] [trust=0.3] Trials 72-74: sampling noise is most of the loss. Stratify the first unseen piece and use rollouts as a correction to the exact value (dev baseline 42970).
+77,2027-01-01T12:55:45+00:00,best,dev,structural,20,10000,2998230,41648.0,34100,49240,0,0.6469,"[rollouts=2] [trust=1] Trial 75 doubled singles: landing cost was summed about 7 times per future, outweighing a tetris. Charge it once (dev baseline 42970)."
+78,2027-01-01T12:57:41+00:00,best,dev,structural,20,10000,3008230,45671.0,40700,51700,0,0.7301,"[rollouts=2] [trust=0.3] Trial 75 doubled singles: landing cost was summed about 7 times per future, outweighing a tetris. Charge it once (dev baseline 42970)."
+79,2027-01-01T13:02:43+00:00,best,search,structural,60,29201,3037431,43139.3,5520,51460,3,0.7105,[rollouts=2] [trust=0.3] Confirm trial 78 on 60 seeds against trial 29 (44345).
+80,2027-01-01T13:11:55+00:00,best,search,scalar,60,29592,3067023,43627.0,12440,52800,2,0.7092,"[rollouts=4] [trust=0.5] Probe around trial 79: twice the samples, more trust."
