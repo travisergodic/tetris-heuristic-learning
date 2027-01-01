@@ -48,3 +48,12 @@ trial_index,timestamp,policy,split,change_type,episodes,env_steps,cumulative_env
 46,2027-01-01T12:05:30+00:00,v13,search,structural,60,30000,1839792,44236.7,34420,52820,0,0.7037,"v12 rejected. 10 of 12 fatal climbs are I droughts over a clean ready stack that is never burned: fade ready value with height, raise burn value steeply above danger."
 47,2027-01-01T12:06:14+00:00,v13,search,scalar,60,28750,1868542,43403.0,1400,54620,5,0.7337,"[landing=2.5] Probe: with survival handled by panic, can the landing cost drop (trial 30: 77.7% tetris rate)?"
 48,2027-01-01T12:07:16+00:00,v13,search,scalar,60,28651,1897193,42832.0,1400,54620,6,0.729,[landing=2.5] [panic=20] Probe around v13.
+49,2027-01-01T12:09:44+00:00,v14,search,scalar,192,90804,1987997,39722.3,1200,53760,23,0.6662,CEM generation 0: mean over the whole population
+50,2027-01-01T12:12:18+00:00,v14,search,scalar,192,90942,2078939,42451.2,1780,54560,18,0.7286,CEM generation 1: mean over the whole population
+51,2027-01-01T12:15:08+00:00,v14,search,scalar,192,94599,2173538,45039.0,6900,54600,7,0.7387,CEM generation 2: mean over the whole population
+52,2027-01-01T12:17:58+00:00,v14,search,scalar,192,90469,2264007,41790.5,1940,53860,28,0.72,CEM generation 3: mean over the whole population
+53,2027-01-01T12:20:23+00:00,v14,search,scalar,192,92655,2356662,44379.2,9740,54660,17,0.7452,CEM generation 4: mean over the whole population
+54,2027-01-01T12:22:47+00:00,v14,search,scalar,192,94167,2450829,46289.2,9920,55680,17,0.7758,CEM generation 5: mean over the whole population
+55,2027-01-01T12:25:03+00:00,v14,search,scalar,192,87830,2538659,41969.1,1400,53800,31,0.7599,CEM generation 6: mean over the whole population
+56,2027-01-01T12:26:24+00:00,v14,search,probe,120,56696,2595355,42961.0,3880,54120,12,0.7422,Start config vs CEM result on fresh seeds
+57,2027-01-01T12:30:35+00:00,v15,search,structural,60,29009,2624364,42836.3,15600,51540,5,0.7108,Evaluator terms v9-v14 and two CEM runs all plateau near 44k; depth gave the two largest gains. Average over two unseen pieces.

@@ -38,6 +38,7 @@ class Config:
     stack_bumpiness: float = 0.0  # bumpiness of the nine-column stack in tetris mode
     panic: float = 0.0  # extra value per cleared line for each row above danger_height
     fading_ready: bool = False  # ready rows lose value linearly with height, 0 at danger_height
+    unseen: int = 1  # how many unseen pieces the beam averages over
     beam: int = 0  # two-piece lines to extend by the expectation over an unseen third piece
 
 
@@ -144,24 +145,24 @@ class HeuristicPolicy:
         """Value of a move, after the best reply with the next piece if it is searched."""
 
         if self.cfg.lookahead:
-            rest = self.best_reply(p.board, following, small)
+            rest, _ = self.best_reply(p.board, following, small)
         else:
             rest = self.board_value(p.board)
         return self.move_value(p, small) + rest
 
-    def best_reply(self, board: Board, piece: str, small: float) -> float:
+    def best_reply(self, board: Board, piece: str, small: float) -> tuple[float, Placement | None]:
         """Best value over every placement of ``piece``; the hot loop of the search."""
 
         cached = self._cache
-        best = None
+        best, reply = DEAD, None
         for p in placements(board, piece):
             resting = cached.get(p.board)
             if resting is None:
                 resting = cached[p.board] = self.board_value(p.board)
             total = self.move_value(p, small) + resting
-            if best is None or total > best:
-                best = total
-        return DEAD if best is None else best
+            if reply is None or total > best:
+                best, reply = total, p
+        return best, reply
 
     def beam_act(self, obs: Obs, small: float) -> Action:
         """Rank two-piece lines, then re-rank the best by the expected third reply."""
@@ -178,11 +179,21 @@ class HeuristicPolicy:
             return placements(obs.board, obs.current)[0].action
         top = heapq.nlargest(self.cfg.beam, lines.items(), key=lambda item: item[1][0])
 
-        def expected(item: tuple[Board, tuple[float, float, Action]]) -> float:
-            board, (_, moves, _) = item
-            return moves + sum(self.best_reply(board, piece, small) for piece in PIECES) / len(PIECES)
+        def line(item: tuple[Board, tuple[float, float, Action]]) -> float:
+            return item[1][1] + self.expected(item[0], small, self.cfg.unseen)
 
-        return max(top, key=expected)[1][2]
+        return max(top, key=line)[1][2]
+
+    def expected(self, board: Board, small: float, unseen: int) -> float:
+        """Mean value over uniformly drawn unseen pieces, each answered greedily."""
+
+        total = 0.0
+        for piece in PIECES:
+            value, reply = self.best_reply(board, piece, small)
+            if unseen > 1 and reply is not None:
+                value = self.move_value(reply, small) + self.expected(reply.board, small, unseen - 1)
+            total += value
+        return total / len(PIECES)
 
     def act(self, obs: Obs) -> Action:
         small = self.small_clear_value(obs.board)
@@ -230,6 +241,7 @@ VERSIONS["v11"] = replace(VERSIONS["v10"], ready_cap=4)
 VERSIONS["v12"] = replace(VERSIONS["v10"], stack_bumpiness=2)
 VERSIONS["v13"] = replace(VERSIONS["v10"], fading_ready=True, panic=8, ready=8)
 VERSIONS["v14"] = replace(VERSIONS["v13"], landing=3.5, stack_bumpiness=1)
+VERSIONS["v15"] = replace(VERSIONS["v8"], beam=4, unseen=2)
 BEST = "v8"
 
 
