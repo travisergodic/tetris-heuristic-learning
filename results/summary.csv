@@ -60,3 +60,13 @@ trial_index,timestamp,policy,split,change_type,episodes,env_steps,cumulative_env
 58,2027-01-01T12:31:32+00:00,v8,search,simplify,60,29893,2654257,43423.3,31160,51620,1,0.6885,[beam=4] [holes=0] Ablation against trial 29 (44345).
 59,2027-01-01T12:32:15+00:00,v8,search,simplify,60,27537,2681794,39080.7,4400,51520,9,0.6843,[beam=4] [row_transitions=0] Ablation against trial 29 (44345).
 60,2027-01-01T12:32:48+00:00,v8,search,simplify,60,24502,2706296,34022.3,120,50800,24,0.6878,[beam=4] [wells=0] Ablation against trial 29 (44345).
+61,2027-01-01T12:36:07+00:00,random,holdout,final,50,1248,2707544,4.8,0,80,50,0.0,"Frozen policy, first use of these seeds."
+62,2027-01-01T12:36:07+00:00,v0,holdout,final,50,22020,2729564,10693.6,1200,17800,14,0.0606,"Frozen policy, first use of these seeds."
+63,2027-01-01T12:36:08+00:00,v1,holdout,final,50,25000,2754564,8396.0,7900,9260,0,0.0008,"Frozen policy, first use of these seeds."
+64,2027-01-01T12:36:39+00:00,best,holdout,final,50,24751,2779315,43618.0,18160,49880,1,0.7058,"Frozen policy, first use of these seeds."
+65,2027-01-01T12:36:39+00:00,random,audit,final,50,1304,2780619,3.2,0,40,50,0.0,"Frozen policy, first use of these seeds."
+66,2027-01-01T12:36:40+00:00,v0,audit,final,50,20507,2801126,10062.8,260,17500,20,0.0649,"Frozen policy, first use of these seeds."
+67,2027-01-01T12:36:41+00:00,v1,audit,final,50,25000,2826126,8410.4,8040,9280,0,0.0004,"Frozen policy, first use of these seeds."
+68,2027-01-01T12:37:12+00:00,best,audit,final,50,24694,2850820,43707.6,12180,53780,1,0.7042,"Frozen policy, first use of these seeds."
+69,2027-01-01T12:37:26+00:00,best,dev,final,20,9625,2860445,42970.0,17240,52720,2,0.7164,"Frozen policy on the dev seeds, for the version history."
+70,2027-01-01T12:38:45+00:00,best,dev,probe,20,49765,2910210,221953.0,17240,280000,6,0.6925,[max_pieces=3000] How long does it survive without the 500-piece cap?

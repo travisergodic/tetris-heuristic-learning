@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tetris-heuristic-learning"
+version = "0.1.0"
+description = "Heuristic Learning on Tetris: a gradient-free policy maintained by a coding agent."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pillow>=10"]
+
+[tool.setuptools]
+packages = ["tetris_hl"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

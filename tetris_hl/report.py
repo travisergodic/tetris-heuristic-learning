@@ -31,15 +31,15 @@ def svg(trials: list[dict[str, Any]]) -> str:
 
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-        'font-family="system-ui, sans-serif" font-size="12" fill="#52514e">',
-        f'<rect width="{width}" height="{height}" fill="#fcfcfb"/>',
-        '<text x="16" y="22" font-size="15" font-weight="600" fill="#0b0b0b">'
+        'font-family="system-ui, sans-serif" font-size="12" fill="#666666">',
+        f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
+        '<text x="16" y="22" font-size="15" font-weight="600" fill="#191919">'
         "Mean score against environment steps used</text>",
-        '<text x="16" y="40">Dots: every recorded config, failed ones included. Line: best mean so far.</text>',
+        '<text x="16" y="40">Dots: every recorded config (20-60 episodes each), rejected ones included. Line: best mean so far.</text>',
     ]
     for score in range(0, CEILING + 1, 10_000):
         dash = ' stroke-dasharray="4 4"' if score == CEILING else ""
-        color = "#898781" if score == CEILING else "#e1e0d9"
+        color = "#898781" if score == CEILING else "#e7e7e7"
         out.append(f'<line x1="{left}" x2="{width - right}" y1="{y(score):.1f}" y2="{y(score):.1f}" stroke="{color}"{dash}/>')
         out.append(f'<text x="{left - 8}" y="{y(score) + 4:.1f}" text-anchor="end">{score:,}</text>')
     out.append(f'<text x="{left + 6}" y="{y(CEILING) + 15:.1f}">theoretical ceiling (50 tetrises)</text>')
@@ -53,12 +53,12 @@ def svg(trials: list[dict[str, Any]]) -> str:
             path += f"M{px:.1f} {y(t['score_mean']):.1f}" if not path else f"H{px:.1f}V{y(t['score_mean']):.1f}"
             best = max(best, t["score_mean"])
     path += f"H{width - right}"
-    out.append(f'<path d="{path}" fill="none" stroke="#2a78d6" stroke-width="2"/>')
+    out.append(f'<path d="{path}" fill="none" stroke="#257de0" stroke-width="2"/>')
     for t in shown:
         label = f"#{t['trial_index']} {t['policy']} {t['split']}: {t['score_mean']:,.0f}"
         out.append(
             f'<circle cx="{x(t["cumulative_env_steps"]):.1f}" cy="{y(t["score_mean"]):.1f}" r="4" '
-            f'fill="#898781" stroke="#fcfcfb" stroke-width="2"><title>{label}</title></circle>'
+            f'fill="#898781" stroke="#ffffff" stroke-width="2"><title>{label}</title></circle>'
         )
     return "\n".join([*out, "</svg>\n"])
 
