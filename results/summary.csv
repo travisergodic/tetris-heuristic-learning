@@ -80,3 +80,4 @@ trial_index,timestamp,policy,split,change_type,episodes,env_steps,cumulative_env
 78,2027-01-01T12:57:41+00:00,best,dev,structural,20,10000,3008230,45671.0,40700,51700,0,0.7301,"[rollouts=2] [trust=0.3] Trial 75 doubled singles: landing cost was summed about 7 times per future, outweighing a tetris. Charge it once (dev baseline 42970)."
 79,2027-01-01T13:02:43+00:00,best,search,structural,60,29201,3037431,43139.3,5520,51460,3,0.7105,[rollouts=2] [trust=0.3] Confirm trial 78 on 60 seeds against trial 29 (44345).
 80,2027-01-01T13:11:55+00:00,best,search,scalar,60,29592,3067023,43627.0,12440,52800,2,0.7092,"[rollouts=4] [trust=0.5] Probe around trial 79: twice the samples, more trust."
+81,2027-01-01T13:12:06+00:00,best:greedy_reply,search,probe,60,14557,3081580,15559.7,360,43620,53,0.5677,The rollout follower playing alone: how weak is the player that rollouts simulate?

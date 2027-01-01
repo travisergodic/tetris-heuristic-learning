@@ -33,7 +33,7 @@ Tetris 率 = 以四行消除清掉的行數比例。holdout 與 audit 種子在�
 | 結構修改與純量搜尋分開 | `evaluate.py` 對 `search.py`（CEM） |
 | 失敗影片回放 | `tetris_hl/replay.py`（文字盤面或 GIF） |
 | 回歸測試、golden trace | `tests/`，含與 ledger 逐局比對 |
-| 刷新最佳後的「代碼簡化階段」 | v9–v15 被否決的機制已從程式刪除，只留在 ledger 與 git 歷史 |
+| 刷新最佳後的「代碼簡化階段」 | v9–v15 與 rollout 等被否決的機制已從程式刪除，只留在 ledger 與 git 歷史 |
 | 無人值守 prompt 範本 | [docs/agent_prompt.md](docs/agent_prompt.md) |
 
 刻意不同的一點：俄羅斯方塊單局變異很大，只在 20 個 dev 種子上調參會追到雜訊，

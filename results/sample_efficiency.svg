@@ -18,50 +18,62 @@
 <text x="56" y="74.1" text-anchor="end">60,000</text>
 <text x="70" y="85.1">theoretical ceiling (50 tetrises)</text>
 <text x="64.0" y="370" text-anchor="middle">0.0M</text>
-<text x="176.4" y="370" text-anchor="middle">0.5M</text>
-<text x="288.8" y="370" text-anchor="middle">1.0M</text>
-<text x="401.3" y="370" text-anchor="middle">1.5M</text>
-<text x="513.7" y="370" text-anchor="middle">2.0M</text>
-<text x="626.1" y="370" text-anchor="middle">2.5M</text>
+<text x="168.4" y="370" text-anchor="middle">0.5M</text>
+<text x="272.7" y="370" text-anchor="middle">1.0M</text>
+<text x="377.1" y="370" text-anchor="middle">1.5M</text>
+<text x="481.4" y="370" text-anchor="middle">2.0M</text>
+<text x="585.8" y="370" text-anchor="middle">2.5M</text>
+<text x="690.1" y="370" text-anchor="middle">3.0M</text>
 <text x="720" y="390" text-anchor="end">cumulative environment steps (pieces placed)</text>
-<path d="M64.1 352.0H66.1V302.6H110.1V250.2H112.0V219.5H237.6V172.9H239.7V139.6H720" fill="none" stroke="#257de0" stroke-width="2"/>
+<path d="M64.1 352.0H65.9V302.6H106.8V250.2H108.6V219.5H225.1V172.9H227.1V139.6H691.8V137.4H720" fill="none" stroke="#257de0" stroke-width="2"/>
 <circle cx="64.1" cy="352.0" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#0 random dev: 0</title></circle>
-<circle cx="66.1" cy="302.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#1 v0 dev: 10,504</title></circle>
-<circle cx="68.3" cy="312.4" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#2 v1 dev: 8,437</title></circle>
-<circle cx="107.9" cy="327.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#4 v2 dev: 5,168</title></circle>
-<circle cx="108.6" cy="313.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#5 v3 dev: 8,242</title></circle>
-<circle cx="110.1" cy="250.2" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#6 v4 dev: 21,664</title></circle>
-<circle cx="112.0" cy="219.5" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#7 v5 dev: 28,206</title></circle>
-<circle cx="237.6" cy="172.9" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#15 v6 dev: 38,122</title></circle>
-<circle cx="239.7" cy="139.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#16 v7 dev: 45,213</title></circle>
-<circle cx="336.5" cy="146.1" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#24 v7 search: 43,817</title></circle>
-<circle cx="343.3" cy="144.0" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#25 v8 search: 44,261</title></circle>
-<circle cx="349.8" cy="144.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#26 v8 search: 44,212</title></circle>
-<circle cx="356.4" cy="145.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#27 v8 search: 43,924</title></circle>
-<circle cx="362.9" cy="145.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#28 v8 search: 43,915</title></circle>
-<circle cx="369.6" cy="143.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#29 v8 search: 44,345</title></circle>
-<circle cx="375.8" cy="150.2" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#30 v8 search: 42,944</title></circle>
-<circle cx="382.5" cy="165.5" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#31 v8 search: 39,685</title></circle>
-<circle cx="389.2" cy="151.4" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#32 v8 search: 42,701</title></circle>
-<circle cx="395.9" cy="144.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#33 v8 search: 44,123</title></circle>
-<circle cx="402.6" cy="146.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#34 v9 search: 43,788</title></circle>
-<circle cx="409.1" cy="144.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#35 v9 search: 44,203</title></circle>
-<circle cx="415.8" cy="159.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#36 v9 search: 41,013</title></circle>
-<circle cx="422.3" cy="143.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#37 v10 search: 44,412</title></circle>
-<circle cx="428.2" cy="165.2" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#38 v10 search: 39,768</title></circle>
-<circle cx="433.2" cy="197.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#39 v10 search: 32,917</title></circle>
-<circle cx="439.6" cy="153.0" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#40 v11 search: 42,349</title></circle>
-<circle cx="445.4" cy="170.9" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#41 v11 search: 38,543</title></circle>
-<circle cx="451.5" cy="160.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#42 v11 search: 40,710</title></circle>
-<circle cx="458.0" cy="148.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#43 v12 search: 43,357</title></circle>
-<circle cx="464.5" cy="156.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#44 v12 search: 41,561</title></circle>
-<circle cx="470.9" cy="157.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#45 v12 search: 41,369</title></circle>
-<circle cx="477.7" cy="144.2" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#46 v13 search: 44,237</title></circle>
-<circle cx="484.1" cy="148.1" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#47 v13 search: 43,403</title></circle>
-<circle cx="490.6" cy="150.8" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#48 v13 search: 42,832</title></circle>
-<circle cx="654.1" cy="150.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#57 v15 search: 42,836</title></circle>
-<circle cx="660.8" cy="148.0" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#58 v8 search: 43,423</title></circle>
-<circle cx="667.0" cy="168.4" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#59 v8 search: 39,081</title></circle>
-<circle cx="672.5" cy="192.1" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#60 v8 search: 34,022</title></circle>
-<circle cx="707.1" cy="150.1" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#69 best dev: 42,970</title></circle>
+<circle cx="65.9" cy="302.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#1 v0 dev: 10,504</title></circle>
+<circle cx="68.0" cy="312.4" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#2 v1 dev: 8,437</title></circle>
+<circle cx="104.7" cy="327.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#4 v2 dev: 5,168</title></circle>
+<circle cx="105.4" cy="313.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#5 v3 dev: 8,242</title></circle>
+<circle cx="106.8" cy="250.2" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#6 v4 dev: 21,664</title></circle>
+<circle cx="108.6" cy="219.5" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#7 v5 dev: 28,206</title></circle>
+<circle cx="225.1" cy="172.9" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#15 v6 dev: 38,122</title></circle>
+<circle cx="227.1" cy="139.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#16 v7 dev: 45,213</title></circle>
+<circle cx="317.0" cy="146.1" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#24 v7 search: 43,817</title></circle>
+<circle cx="323.2" cy="144.0" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#25 v8 search: 44,261</title></circle>
+<circle cx="329.3" cy="144.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#26 v8 search: 44,212</title></circle>
+<circle cx="335.4" cy="145.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#27 v8 search: 43,924</title></circle>
+<circle cx="341.4" cy="145.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#28 v8 search: 43,915</title></circle>
+<circle cx="347.7" cy="143.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#29 v8 search: 44,345</title></circle>
+<circle cx="353.4" cy="150.2" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#30 v8 search: 42,944</title></circle>
+<circle cx="359.6" cy="165.5" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#31 v8 search: 39,685</title></circle>
+<circle cx="365.8" cy="151.4" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#32 v8 search: 42,701</title></circle>
+<circle cx="372.1" cy="144.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#33 v8 search: 44,123</title></circle>
+<circle cx="378.3" cy="146.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#34 v9 search: 43,788</title></circle>
+<circle cx="384.4" cy="144.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#35 v9 search: 44,203</title></circle>
+<circle cx="390.6" cy="159.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#36 v9 search: 41,013</title></circle>
+<circle cx="396.6" cy="143.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#37 v10 search: 44,412</title></circle>
+<circle cx="402.1" cy="165.2" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#38 v10 search: 39,768</title></circle>
+<circle cx="406.7" cy="197.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#39 v10 search: 32,917</title></circle>
+<circle cx="412.6" cy="153.0" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#40 v11 search: 42,349</title></circle>
+<circle cx="418.0" cy="170.9" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#41 v11 search: 38,543</title></circle>
+<circle cx="423.7" cy="160.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#42 v11 search: 40,710</title></circle>
+<circle cx="429.7" cy="148.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#43 v12 search: 43,357</title></circle>
+<circle cx="435.8" cy="156.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#44 v12 search: 41,561</title></circle>
+<circle cx="441.7" cy="157.6" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#45 v12 search: 41,369</title></circle>
+<circle cx="448.0" cy="144.2" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#46 v13 search: 44,237</title></circle>
+<circle cx="454.0" cy="148.1" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#47 v13 search: 43,403</title></circle>
+<circle cx="460.0" cy="150.8" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#48 v13 search: 42,832</title></circle>
+<circle cx="611.7" cy="150.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#57 v15 search: 42,836</title></circle>
+<circle cx="618.0" cy="148.0" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#58 v8 search: 43,423</title></circle>
+<circle cx="623.7" cy="168.4" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#59 v8 search: 39,081</title></circle>
+<circle cx="628.8" cy="192.1" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#60 v8 search: 34,022</title></circle>
+<circle cx="661.0" cy="150.1" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#69 best dev: 42,970</title></circle>
+<circle cx="677.4" cy="195.0" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#71 best search: 33,417</title></circle>
+<circle cx="679.4" cy="165.1" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#72 best dev: 39,785</title></circle>
+<circle cx="681.5" cy="189.5" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#73 best dev: 34,596</title></circle>
+<circle cx="683.5" cy="169.4" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#74 best dev: 38,858</title></circle>
+<circle cx="685.6" cy="179.7" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#75 best dev: 36,668</title></circle>
+<circle cx="687.7" cy="153.5" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#76 best dev: 42,243</title></circle>
+<circle cx="689.7" cy="156.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#77 best dev: 41,648</title></circle>
+<circle cx="691.8" cy="137.4" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#78 best dev: 45,671</title></circle>
+<circle cx="697.9" cy="149.3" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#79 best search: 43,139</title></circle>
+<circle cx="704.1" cy="147.0" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#80 best search: 43,627</title></circle>
+<circle cx="707.1" cy="278.9" r="4" fill="#898781" stroke="#ffffff" stroke-width="2"><title>#81 best:greedy_reply search: 15,560</title></circle>
 </svg>
