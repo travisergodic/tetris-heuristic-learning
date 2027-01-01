@@ -4,15 +4,13 @@
 提出的 **Heuristic Learning（HL）** 用在俄羅斯方塊：不訓練神經網路、不做梯度更新，由 coding agent
 反覆「跑局 → 看失敗 → 改程式 → 回歸 → 記錄」，把一套策略養起來。
 
-![best policy](results/best_seed12.gif)
+[![Atari Tetris](results/atari_best.gif)](results/atari_best.mp4)
 
-（dev 種子 12，分數接近 20 局的中位數。）
+Atari 2600 Tetris 的真實畫面（原速 30 秒）。點圖可看 [60 秒 MP4](results/atari_best.mp4)。
 
 這個 repo 有兩個環境：**Atari 2600 Tetris**（EnvPool，和原文的 Atari 實驗同一套設定），以及自製的**簡化模擬器**。
 
 ## Atari 版結果
-
-[錄影：真實遊戲畫面 60 秒](results/atari_best.mp4)
 
 只看畫面與 reward，一局 108,000 幀（30 分鐘）：
 
@@ -34,6 +32,11 @@ make atari-video                   # 需要 ffmpeg
 ```
 
 ## 簡化模擬器結果
+
+![v0、v1 與最佳版並排](results/compare_seed12.gif)
+
+同一個 dev 種子（12）的三個版本：v0 堆死，v1 只消單行，best 留井消四行。best 這局的分數接近 20 局的中位數；
+單獨一局見 [best_seed12.gif](results/best_seed12.gif)。
 
 每局固定最多 500 塊，計分 40/100/300/1200，所以有理論上限：500×4/10 = 200 行 = 50 次 Tetris = **60,000 分**。
 
