@@ -19,9 +19,9 @@ from . import ledger
 from .evaluate import SPLITS, run_episode, summarize
 from .policy import BEST, VERSIONS, Config
 
-SEARCH_SEEDS = range(10_000, 1_000_000)
+SEARCH_SEEDS = range(11_000, 1_000_000)
 TUNABLE = (
-    "danger_height", "burn", "small_clear", "well_fill",
+    "danger_height", "panic", "small_clear", "well_fill", "ready", "stack_bumpiness",
     "holes", "row_transitions", "column_transitions", "wells", "landing",
 )  # fmt: skip
 assert not any(s in SEARCH_SEEDS for split in SPLITS.values() for s in split)
@@ -41,11 +41,13 @@ def main() -> None:
     parser.add_argument("--episodes", type=int, default=8, help="episodes per candidate")
     parser.add_argument("--final-episodes", type=int, default=60)
     parser.add_argument("--sigma", type=float, default=0.5, help="initial spread in log space")
-    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--beam", type=int, help="narrower beam while searching, to save time")
+    parser.add_argument("--seed", type=int, default=0, help="also selects a fresh seed block")
     args = parser.parse_args()
 
     rng = random.Random(args.seed)
     base = VERSIONS[args.policy]
+    trial_base = base if args.beam is None else replace(base, beam=args.beam)
     mean = {k: math.log(max(getattr(base, k), 0.1)) for k in TUNABLE}
     sigma = dict.fromkeys(TUNABLE, args.sigma)
     sigma["danger_height"] = args.sigma / 2
@@ -81,7 +83,7 @@ def main() -> None:
             ]
             start = first + generation * args.episodes
             result = scores(
-                [to_config(base, x) for x in logs],
+                [to_config(trial_base, x) for x in logs],
                 range(start, start + args.episodes),
                 f"CEM generation {generation}: mean over the whole population",
                 "scalar",

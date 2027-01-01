@@ -6,7 +6,7 @@ import argparse
 import os
 import statistics
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Any
 
 from . import ledger
@@ -16,8 +16,10 @@ from .policy import VERSIONS, Config, make_policy
 SPLITS = {
     "dev": range(0, 20),  # free to inspect and tune on
     "holdout": range(1000, 1050),  # final comparison only
+    "search": range(10_500, 10_560),  # for --set probes; search.py draws its own blocks
     "audit": range(2000, 2050),  # untouched until a result is about to be claimed
 }
+RESERVED = ("holdout", "audit")
 TETRIS = len(LINE_SCORES) - 1
 
 
@@ -83,10 +85,17 @@ def main() -> None:
     parser.add_argument("--max-pieces", type=int, default=MAX_PIECES)
     parser.add_argument("--change-type", default="probe", choices=ledger.CHANGE_TYPES)
     parser.add_argument("--notes", required=True, help="hypothesis, or what this trial checks")
+    parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE", help="config overrides")
     args = parser.parse_args()
 
-    result = evaluate(args.policy, SPLITS[args.split], max_pieces=args.max_pieces)
-    notes = args.notes
+    config = None
+    if args.set:
+        if args.split in RESERVED:
+            parser.error(f"{args.split} seeds may not be used to try out overrides")
+        config = replace(VERSIONS[args.policy], **{k: float(v) for k, v in (x.split("=") for x in args.set)})
+        config = replace(config, beam=int(config.beam))
+    result = evaluate(args.policy, SPLITS[args.split], config=config, max_pieces=args.max_pieces)
+    notes = " ".join([*(f"[{x}]" for x in args.set), args.notes])
     if args.max_pieces != MAX_PIECES:
         notes = f"[max_pieces={args.max_pieces}] {notes}"
     entry = ledger.append(
@@ -95,7 +104,7 @@ def main() -> None:
             "split": args.split,
             "change_type": args.change_type,
             "seeds": [SPLITS[args.split].start, SPLITS[args.split].stop],
-            "config": config_dict(args.policy),
+            "config": config_dict(args.policy, config),
             "notes": notes,
             **result,
         }
@@ -103,7 +112,7 @@ def main() -> None:
     ledger.write_summary()
     clears = [sum(e["clears"][i] for e in result["per_episode"]) for i in range(TETRIS)]
     print(
-        f"#{entry['trial_index']} {args.policy} {args.split}: mean={result['score_mean']} "
+        f"#{entry['trial_index']} {args.policy} {' '.join(args.set)} {args.split}: mean={result['score_mean']} "
         f"min={result['score_min']} max={result['score_max']} topouts={result['topouts']}"
         f"/{result['episodes']} tetris_rate={result['tetris_rate']:.1%} clears(1-4)={clears}"
     )

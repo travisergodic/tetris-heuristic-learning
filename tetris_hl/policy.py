@@ -31,6 +31,13 @@ class Config:
     burn: float | None = None  # danger-mode reward per cleared line; None = switch to ``value``
     lookahead: bool = False  # also search the visible next piece
     well_by_cells: bool = False  # price the well by filled cells instead of by height
+    graded: bool = False  # small-clear cost falls linearly with height: 0 at danger_height
+    convex_landing: bool = False  # landing cost grows with row^2, equal to linear at danger_height
+    ready: float = 0.0  # value of each row that only waits for the open well
+    ready_cap: float = 20  # rows beyond this many add nothing
+    stack_bumpiness: float = 0.0  # bumpiness of the nine-column stack in tetris mode
+    panic: float = 0.0  # extra value per cleared line for each row above danger_height
+    fading_ready: bool = False  # ready rows lose value linearly with height, 0 at danger_height
     beam: int = 0  # two-piece lines to extend by the expectation over an unseen third piece
 
 
@@ -65,12 +72,23 @@ def surface(board: Board) -> Surface:
     return Surface(heights, holes, bumpiness, rows, columns, wells)
 
 
+def ready_rows(board: Board) -> int:
+    """Count rows above the well floor that are full except for the well."""
+
+    full = -1
+    for c in board[:-1]:
+        full &= c
+    return (full >> board[-1].bit_length()).bit_count()
+
+
 class HeuristicPolicy:
     def __init__(self, config: Config) -> None:
         self.cfg = config
+        self._cache: dict[Board, float] = {}
+        self._ready = config.ready
 
     def reset(self, seed: int) -> None:
-        pass
+        self._cache.clear()
 
     def value(self, p: Placement) -> float:
         s = surface(p.board)
@@ -86,12 +104,24 @@ class HeuristicPolicy:
             - c.landing * p.landing_row
         )
 
-    def move_value(self, p: Placement, danger: bool) -> float:
+    def small_clear_value(self, board: Board) -> float:
+        """Value per line of a 1-3 line clear, given the board before the move."""
+
+        c = self.cfg
+        height = max(board).bit_length()
+        if c.graded:
+            over = max(height - c.danger_height, 0)
+            return c.small_clear * (height / c.danger_height - 1) + c.panic * over
+        return c.burn if height >= c.danger_height and c.burn is not None else -c.small_clear
+
+    def move_value(self, p: Placement, small: float) -> float:
         """Value of the move itself; adds up along a line of play."""
 
         c = self.cfg
-        small = c.burn if danger else -c.small_clear
-        return (c.tetris if p.lines == 4 else small * p.lines) - c.landing * p.landing_row
+        row = p.landing_row
+        if c.convex_landing:
+            row = row * row / c.danger_height
+        return (c.tetris if p.lines == 4 else small * p.lines) - c.landing * row
 
     def board_value(self, board: Board) -> float:
         """Value of a resting board."""
@@ -99,35 +129,48 @@ class HeuristicPolicy:
         c = self.cfg
         s = surface(board[:-1])
         well = board[-1].bit_count() if c.well_by_cells else board[-1].bit_length()
+        ready = min(ready_rows(board), c.ready_cap) if c.ready else 0
         return (
             -c.well_fill * well
+            + self._ready * ready
             - c.holes * s.holes
+            - c.stack_bumpiness * s.bumpiness
             - c.row_transitions * s.row_transitions
             - c.column_transitions * s.column_transitions
             - c.wells * s.wells
         )
 
-    def line_value(self, p: Placement, following: str, danger: bool) -> float:
+    def line_value(self, p: Placement, following: str, small: float) -> float:
         """Value of a move, after the best reply with the next piece if it is searched."""
 
         if self.cfg.lookahead:
-            rest = self.best_reply(p.board, following, danger)
+            rest = self.best_reply(p.board, following, small)
         else:
             rest = self.board_value(p.board)
-        return self.move_value(p, danger) + rest
+        return self.move_value(p, small) + rest
 
-    def best_reply(self, board: Board, piece: str, danger: bool) -> float:
-        replies = placements(board, piece)
-        return max((self.move_value(q, danger) + self.board_value(q.board) for q in replies), default=DEAD)
+    def best_reply(self, board: Board, piece: str, small: float) -> float:
+        """Best value over every placement of ``piece``; the hot loop of the search."""
 
-    def beam_act(self, obs: Obs, danger: bool) -> Action:
+        cached = self._cache
+        best = None
+        for p in placements(board, piece):
+            resting = cached.get(p.board)
+            if resting is None:
+                resting = cached[p.board] = self.board_value(p.board)
+            total = self.move_value(p, small) + resting
+            if best is None or total > best:
+                best = total
+        return DEAD if best is None else best
+
+    def beam_act(self, obs: Obs, small: float) -> Action:
         """Rank two-piece lines, then re-rank the best by the expected third reply."""
 
         lines = {}  # board after two pieces -> (static value, value of both moves, first action)
         for p in placements(obs.board, obs.current):
-            first = self.move_value(p, danger)
+            first = self.move_value(p, small)
             for q in placements(p.board, obs.next):
-                moves = first + self.move_value(q, danger)
+                moves = first + self.move_value(q, small)
                 line = (moves + self.board_value(q.board), moves, p.action)
                 if q.board not in lines or line > lines[q.board]:
                     lines[q.board] = line
@@ -137,18 +180,24 @@ class HeuristicPolicy:
 
         def expected(item: tuple[Board, tuple[float, float, Action]]) -> float:
             board, (_, moves, _) = item
-            return moves + sum(self.best_reply(board, piece, danger) for piece in PIECES) / len(PIECES)
+            return moves + sum(self.best_reply(board, piece, small) for piece in PIECES) / len(PIECES)
 
         return max(top, key=expected)[1][2]
 
     def act(self, obs: Obs) -> Action:
-        danger = max(obs.board).bit_length() >= self.cfg.danger_height
+        small = self.small_clear_value(obs.board)
+        ready = self.cfg.ready
+        if self.cfg.fading_ready:
+            ready *= max(0.0, 1 - max(obs.board).bit_length() / self.cfg.danger_height)
+        if ready != self._ready:
+            self._ready = ready
+            self._cache.clear()
         if self.cfg.beam:
-            return self.beam_act(obs, danger)
-        if danger and self.cfg.burn is None:
+            return self.beam_act(obs, small)
+        if max(obs.board).bit_length() >= self.cfg.danger_height and self.cfg.burn is None:
             value = self.value
         else:
-            value = partial(self.line_value, following=obs.next, danger=danger)
+            value = partial(self.line_value, following=obs.next, small=small)
         return max(placements(obs.board, obs.current), key=value).action
 
 
@@ -174,7 +223,14 @@ VERSIONS["v6"] = replace(
     row_transitions=2.4, column_transitions=24.5, wells=2.8, landing=4.6,
 )  # fmt: skip
 VERSIONS["v7"] = replace(VERSIONS["v6"], beam=8)
-BEST = "v7"
+VERSIONS["v8"] = replace(VERSIONS["v7"], graded=True, small_clear=30)
+VERSIONS["v9"] = replace(VERSIONS["v8"], convex_landing=True, beam=4)
+VERSIONS["v10"] = replace(VERSIONS["v8"], ready=6, beam=4)
+VERSIONS["v11"] = replace(VERSIONS["v10"], ready_cap=4)
+VERSIONS["v12"] = replace(VERSIONS["v10"], stack_bumpiness=2)
+VERSIONS["v13"] = replace(VERSIONS["v10"], fading_ready=True, panic=8, ready=8)
+VERSIONS["v14"] = replace(VERSIONS["v13"], landing=3.5, stack_bumpiness=1)
+BEST = "v8"
 
 
 def make_policy(name: str, config: Config | None = None) -> HeuristicPolicy | RandomPolicy:
