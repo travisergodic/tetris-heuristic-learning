@@ -6,12 +6,13 @@ import argparse
 import os
 import statistics
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict, replace
+from dataclasses import asdict, fields
 from typing import Any
 
 from . import ledger
+from .baselines import POLICIES, make_policy
 from .env import LINE_SCORES, MAX_PIECES, TetrisEnv
-from .policy import VERSIONS, Config, make_policy
+from .policy import Config
 
 SPLITS = {
     "dev": range(0, 20),  # free to inspect and tune on
@@ -73,14 +74,16 @@ def evaluate(
         return summarize(list(own_pool.map(run_episode, *args)))
 
 
-def config_dict(policy_name: str, config: Config | None = None) -> dict[str, Any]:
-    config = config or VERSIONS.get(policy_name)
-    return asdict(config) if config else {}
+def parse_overrides(items: list[str]) -> Config:
+    """Turn ``KEY=VALUE`` items into a config; field types follow the defaults."""
+
+    types = {f.name: type(f.default) for f in fields(Config)}
+    return Config(**{k: types[k](v) for k, v in (item.split("=") for item in items)})
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--policy", default="best", choices=["random", "best", *VERSIONS])
+    parser.add_argument("--policy", default="best", choices=POLICIES)
     parser.add_argument("--split", default="dev", choices=SPLITS)
     parser.add_argument("--max-pieces", type=int, default=MAX_PIECES)
     parser.add_argument("--change-type", default="probe", choices=ledger.CHANGE_TYPES)
@@ -88,12 +91,9 @@ def main() -> None:
     parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE", help="config overrides")
     args = parser.parse_args()
 
-    config = None
-    if args.set:
-        if args.split in RESERVED:
-            parser.error(f"{args.split} seeds may not be used to try out overrides")
-        config = replace(VERSIONS[args.policy], **{k: float(v) for k, v in (x.split("=") for x in args.set)})
-        config = replace(config, beam=int(config.beam))
+    if args.set and (args.policy != "best" or args.split in RESERVED):
+        parser.error("--set needs --policy best and a split that is not reserved")
+    config = parse_overrides(args.set) if args.policy == "best" else None
     result = evaluate(args.policy, SPLITS[args.split], config=config, max_pieces=args.max_pieces)
     notes = " ".join([*(f"[{x}]" for x in args.set), args.notes])
     if args.max_pieces != MAX_PIECES:
@@ -104,7 +104,7 @@ def main() -> None:
             "split": args.split,
             "change_type": args.change_type,
             "seeds": [SPLITS[args.split].start, SPLITS[args.split].stop],
-            "config": config_dict(args.policy, config),
+            "config": asdict(config) if config else {},
             "notes": notes,
             **result,
         }

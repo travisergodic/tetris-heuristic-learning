@@ -6,8 +6,8 @@ import argparse
 from pathlib import Path
 from typing import Iterator, NamedTuple
 
+from .baselines import POLICIES, make_policy
 from .env import HEIGHT, LINE_SCORES, MAX_PIECES, Board, Obs, TetrisEnv
-from .policy import VERSIONS, make_policy
 
 
 class Frame(NamedTuple):
@@ -57,7 +57,7 @@ def write_gif(path: Path, selected: list[Frame], cell: int = 12, ms: int = 60) -
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--policy", default="best", choices=["random", "best", *VERSIONS])
+    parser.add_argument("--policy", default="best", choices=POLICIES)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--last", type=int, default=5, help="print only the last N frames")
     parser.add_argument("--small-clears", action="store_true", help="only 1-3 line clears")

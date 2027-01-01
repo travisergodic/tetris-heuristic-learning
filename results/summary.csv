@@ -57,3 +57,6 @@ trial_index,timestamp,policy,split,change_type,episodes,env_steps,cumulative_env
 55,2027-01-01T12:25:03+00:00,v14,search,scalar,192,87830,2538659,41969.1,1400,53800,31,0.7599,CEM generation 6: mean over the whole population
 56,2027-01-01T12:26:24+00:00,v14,search,probe,120,56696,2595355,42961.0,3880,54120,12,0.7422,Start config vs CEM result on fresh seeds
 57,2027-01-01T12:30:35+00:00,v15,search,structural,60,29009,2624364,42836.3,15600,51540,5,0.7108,Evaluator terms v9-v14 and two CEM runs all plateau near 44k; depth gave the two largest gains. Average over two unseen pieces.
+58,2027-01-01T12:31:32+00:00,v8,search,simplify,60,29893,2654257,43423.3,31160,51620,1,0.6885,[beam=4] [holes=0] Ablation against trial 29 (44345).
+59,2027-01-01T12:32:15+00:00,v8,search,simplify,60,27537,2681794,39080.7,4400,51520,9,0.6843,[beam=4] [row_transitions=0] Ablation against trial 29 (44345).
+60,2027-01-01T12:32:48+00:00,v8,search,simplify,60,24502,2706296,34022.3,120,50800,24,0.6878,[beam=4] [wells=0] Ablation against trial 29 (44345).

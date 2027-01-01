@@ -16,26 +16,24 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
 
 from . import ledger
+from .env import MAX_PIECES
 from .evaluate import SPLITS, run_episode, summarize
-from .policy import BEST, VERSIONS, Config
+from .policy import Config
 
 SEARCH_SEEDS = range(11_000, 1_000_000)
 TUNABLE = (
-    "danger_height", "panic", "small_clear", "well_fill", "ready", "stack_bumpiness",
+    "danger_height", "small_clear", "well_fill",
     "holes", "row_transitions", "column_transitions", "wells", "landing",
 )  # fmt: skip
 assert not any(s in SEARCH_SEEDS for split in SPLITS.values() for s in split)
 
 
 def to_config(base: Config, logs: dict[str, float]) -> Config:
-    values = {k: round(math.exp(v), 3) for k, v in logs.items()}
-    values["danger_height"] = round(values["danger_height"])
-    return replace(base, **values)
+    return replace(base, **{k: round(math.exp(v), 3) for k, v in logs.items()})
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--policy", default=BEST, choices=VERSIONS)
     parser.add_argument("--generations", type=int, default=6)
     parser.add_argument("--population", type=int, default=24)
     parser.add_argument("--episodes", type=int, default=8, help="episodes per candidate")
@@ -46,7 +44,7 @@ def main() -> None:
     args = parser.parse_args()
 
     rng = random.Random(args.seed)
-    base = VERSIONS[args.policy]
+    base = Config()
     trial_base = base if args.beam is None else replace(base, beam=args.beam)
     mean = {k: math.log(max(getattr(base, k), 0.1)) for k in TUNABLE}
     sigma = dict.fromkeys(TUNABLE, args.sigma)
@@ -56,7 +54,7 @@ def main() -> None:
     with ProcessPoolExecutor(os.cpu_count()) as pool:
 
         def scores(configs: list[Config], seeds: range, notes: str, change_type: str) -> list[float]:
-            jobs = [(args.policy, c, s, 500) for c in configs for s in seeds]
+            jobs = [("best", c, s, MAX_PIECES) for c in configs for s in seeds]
             episodes = list(pool.map(run_episode, *zip(*jobs), chunksize=2))
             n = len(seeds)
             groups = [summarize(episodes[i : i + n]) for i in range(0, len(episodes), n)]
@@ -65,7 +63,7 @@ def main() -> None:
             ledger.append(
                 {
                     **summarize(episodes),
-                    "policy": args.policy,
+                    "policy": "best",
                     "split": "search",
                     "change_type": change_type,
                     "seeds": [seeds.start, seeds.stop],
@@ -99,7 +97,7 @@ def main() -> None:
         seeds = range(first + 500, first + 500 + args.final_episodes)
         before, after = scores([base, found], seeds, "Start config vs CEM result on fresh seeds", "probe")
     ledger.write_summary()
-    print(f"{args.policy}={before:.0f} found={after:.0f} on {len(seeds)} fresh seeds")
+    print(f"current={before:.0f} found={after:.0f} on {len(seeds)} fresh seeds")
     print(json.dumps({k: getattr(found, k) for k in TUNABLE}))
 
 
