@@ -12,30 +12,59 @@ from __future__ import annotations
 
 import heapq
 from dataclasses import dataclass
+from typing import Iterator, NamedTuple
 
-from ..env import ACTIONS, Action, Board, Placement, placements
+from ..env import ACTIONS, ROTATIONS, Action, Board, Placement, place, placements
 from ..policy import surface
 from .env import FULL_COLUMN, HEIGHT, MAX_FRAMES, Spawn
 
 CYCLE = "OOSSZZTTTTJJLLII"
-SPAWNS = ((0, 3), (0, 3), (0, 3), (1, 4), (0, 3), (1, 4), (2, 3), (3, 4),
-          (0, 3), (1, 3), (2, 3), (3, 3), (2, 3), (3, 3), (0, 3), (1, 4))  # fmt: skip
-# Column shift caused by turning from rotation r to r + 1.
-TURN_SHIFT = {"O": (0,), "S": (1, -1), "Z": (1, -1), "I": (1, -1),
-              "T": (0, 0, 1, -1), "J": (1, -1, 0, 0), "L": (1, -1, 0, 0)}  # fmt: skip
+# Rotation, left column and lowest row of each piece of the cycle when it can first be steered.
+SPAWNS = ((0, 3, 19), (0, 3, 19), (0, 3, 19), (1, 4, 18), (0, 3, 19), (1, 4, 18), (2, 3, 19), (3, 4, 18),
+          (0, 3, 18), (1, 3, 18), (2, 3, 18), (3, 3, 18), (2, 3, 18), (3, 3, 18), (0, 3, 19), (1, 4, 17))  # fmt: skip
+# (column, row) shift caused by turning from rotation r to r + 1.
+TURNS = {
+    "O": ((0, 0),),
+    "I": ((1, -2), (-1, 2)),
+    "S": ((1, -1), (-1, 1)),
+    "Z": ((1, -1), (-1, 1)),
+    "T": ((0, 0), (0, 1), (1, -1), (-1, 0)),
+    "J": ((1, -1), (-1, 0), (0, 0), (0, 1)),
+    "L": ((1, -1), (-1, 0), (0, 0), (0, 1)),
+}
+SAMPLES_PER_ROW = 4  # gravity: one row every 16 frames, one joystick sample every 4
 
 
-def steering(phase: int, action: Action) -> int:
-    """Joystick samples needed to reach an action from the spawn position."""
+class Route(NamedTuple):
+    """How the controller reaches an action: turn first, then shift."""
 
-    shifts = TURN_SHIFT[CYCLE[phase]]
-    rotation, left = SPAWNS[phase]
-    turns = 0
+    samples: int
+    limits: tuple[tuple[int, int], ...]  # (column, greatest height that lets the piece pass)
+
+
+def route(phase: int, action: Action) -> Route:
+    piece = CYCLE[phase]
+    rotation, left, row = SPAWNS[phase]
+    limits: dict[int, int] = {}
+    samples = 0
+
+    def visit() -> None:
+        # Assume the piece has already fallen one row more than it usually has.
+        bottom = row - samples // SAMPLES_PER_ROW - (samples > 0)
+        for i, (offset, _) in enumerate(ROTATIONS[piece][rotation]):
+            limits[left + i] = min(limits.get(left + i, HEIGHT), bottom + offset)
+
+    visit()
     while rotation != action[0]:
-        left += shifts[rotation]
-        rotation = (rotation + 1) % len(shifts)
-        turns += 1
-    return turns + abs(left - action[1])
+        columns, rows = TURNS[piece][rotation]
+        rotation, left, row = (rotation + 1) % len(TURNS[piece]), left + columns, row + rows
+        samples += 1
+        visit()
+    while left != action[1]:
+        left += 1 if action[1] > left else -1
+        samples += 1
+        visit()
+    return Route(samples, tuple(limits.items()))
 
 
 @dataclass(frozen=True)
@@ -47,6 +76,7 @@ class Config:
     floor_weight: float = 30.0  # cost per row below the floor
     ceiling: float = 13.0  # ... falling to zero here, and a reward above; also the highest free column
     ceiling_weight: float = 30.0
+    well: int = 9  # column kept open for the I pieces
     well_fill: float = 12.0
     holes: float = 6.0
     row_transitions: float = 2.4
@@ -65,16 +95,17 @@ class CyclePlanner:
         self.max_frames = max_frames
         self._values: dict[tuple[Board, float], float] = {}
         self._phase, self.skipped = -1, 0
-        self._cost = [{a: steering(i, a) for a in ACTIONS[CYCLE[i]]} for i in range(len(CYCLE))]
+        self._routes = [{a: route(i, a) for a in ACTIONS[piece]} for i, piece in enumerate(CYCLE)]
 
     def board_value(self, board: Board, floor: float) -> float:
         key = board, floor
         if key not in self._values:
-            c, stack = self.cfg, board[:-1]
+            c = self.cfg
+            stack = board[: c.well] + board[c.well + 1 :]
             s = surface(stack)
             heights = [x.bit_length() for x in stack]
             self._values[key] = (
-                -c.well_fill * board[-1].bit_count()
+                -c.well_fill * board[c.well].bit_count()
                 - c.holes * s.holes
                 - c.row_transitions * s.row_transitions
                 - c.column_transitions * s.column_transitions
@@ -87,7 +118,16 @@ class CyclePlanner:
     def move_value(self, p: Placement, phase: int, small: float) -> float:
         c = self.cfg
         points = c.tetris if p.lines == 4 else small * p.lines
-        return points - c.sample * (self._cost[phase][p.action] + HEIGHT - p.landing_row)
+        return points - c.sample * (self._routes[phase][p.action].samples + HEIGHT - p.landing_row)
+
+    def reachable(self, board: Board, phase: int) -> Iterator[Placement]:
+        """Placements whose route is clear; none when the spawn itself is blocked."""
+
+        heights = [c.bit_length() for c in board]
+        for action, (_, limits) in self._routes[phase].items():
+            if all(heights[c] <= limit for c, limit in limits):
+                if p := place(board, CYCLE[phase], action, FULL_COLUMN):
+                    yield p
 
     def small_clear_value(self, board: Board) -> float:
         c = self.cfg
@@ -99,7 +139,7 @@ class CyclePlanner:
 
         for step in range(1, len(CYCLE) + 1):
             phase = (self._phase + step) % len(CYCLE)
-            if (CYCLE[phase], *SPAWNS[phase]) == (spawn.piece, spawn.rotation, spawn.left):
+            if (CYCLE[phase], *SPAWNS[phase][:2]) == (spawn.piece, spawn.rotation, spawn.left):
                 self._phase = phase
                 self.skipped += step - 1
                 return phase
@@ -113,7 +153,7 @@ class CyclePlanner:
             phase = (start + ahead) % len(CYCLE)
             best: dict[Board, tuple[float, float, Board, Action]] = {}
             for _, total, board, first in beam:
-                for p in placements(board, CYCLE[phase], FULL_COLUMN):
+                for p in self.reachable(board, phase):
                     moves = total + self.move_value(p, phase, small)
                     value = moves + self.board_value(p.board, floor)
                     if p.board not in best or value > best[p.board][0]:
