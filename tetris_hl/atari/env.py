@@ -84,7 +84,7 @@ class AtariTetris:
 
     def __init__(self, seed: int = 0, max_frames: int = MAX_FRAMES, sticky: float = 0.0,
                  on_frame: Callable[[np.ndarray], None] | None = None) -> None:
-        self._env, self._on_frame = make(seed, max_frames, sticky), on_frame
+        self._env, self.on_frame = make(seed, max_frames, sticky), on_frame
         self._env.reset()  # the first observation is stale
         self.frame, self.score, self.done = 0, 0.0, False
         self.rewards: list[tuple[int, float]] = []
@@ -101,8 +101,8 @@ class AtariTetris:
             self.rewards.append((self.frame, float(reward[0])))
         self.done = bool(terminated[0] or truncated[0])
         self._cells = read_cells(obs)
-        if self._on_frame:
-            self._on_frame(obs)
+        if self.on_frame:
+            self.on_frame(obs)
         return self._cells
 
     def _falling(self) -> tuple[str, int, int] | None:

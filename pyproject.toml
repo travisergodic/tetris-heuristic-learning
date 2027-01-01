@@ -11,10 +11,11 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
+atari = ["envpool==1.1.1", "numpy>=1.24"]
 dev = ["pytest>=7", "pillow>=10"]
 
 [tool.setuptools]
-packages = ["tetris_hl"]
+packages = ["tetris_hl", "tetris_hl.atari"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

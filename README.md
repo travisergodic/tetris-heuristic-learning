@@ -8,7 +8,32 @@
 
 （dev 種子 12，分數接近 20 局的中位數。）
 
-## 結果
+這個 repo 有兩個環境：**Atari 2600 Tetris**（EnvPool，和原文的 Atari 實驗同一套設定），以及自製的**簡化模擬器**。
+
+## Atari 版結果
+
+[錄影：真實遊戲畫面 60 秒](results/atari_best.mp4)
+
+只看畫面與 reward，一局 108,000 幀（30 分鐘）：
+
+| 策略 | 標準設定 | 25% 黏滯動作（4 局） |
+|---|--:|--:|
+| 隨機搖桿 | 0.1 | – |
+| 單步貪婪 | 85（堆死） | – |
+| 第一版循環規劃 | 1,559 | – |
+| **目前最佳** | **2,138** | **2,138，0/4 堆死** |
+
+關鍵發現是這個 ROM 的出塊是固定的 16 塊循環，所以它是一個「每幀得幾分」的規劃問題。
+這也表示分數是針對這個固定遊戲調出來的，不代表能應付隨機出塊。
+過程與限制見 [docs/atari_notes.md](docs/atari_notes.md)，全部試驗見 [results/atari_report.md](results/atari_report.md)。
+
+```bash
+pip install -e '.[atari,dev]'     # Linux 另需系統套件 libegl1、libopengl0
+make atari NOTES="重跑目前最佳"
+make atari-video                   # 需要 ffmpeg
+```
+
+## 簡化模擬器結果
 
 每局固定最多 500 塊，計分 40/100/300/1200，所以有理論上限：500×4/10 = 200 行 = 50 次 Tetris = **60,000 分**。
 
@@ -41,7 +66,7 @@ Tetris 率 = 以四行消除清掉的行數比例。holdout 與 audit 種子在�
 
 ## 使用
 
-只需要 Python ≥ 3.10，執行時沒有第三方依賴；測試需要 pytest，GIF 需要 pillow。
+簡化模擬器只需要 Python ≥ 3.10，執行時沒有第三方依賴；測試需要 pytest，GIF 需要 pillow。
 
 ```bash
 pip install -e '.[dev]'
